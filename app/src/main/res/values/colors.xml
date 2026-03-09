@@ -1,0 +1,8 @@
+<resources>
+
+    <color name="osu_orange">#D73F09</color>
+    <color name="osu_black">#000000</color>
+    <color name="osu_gray">#F7F7F7</color>
+    <color name="white">#FFFFFF</color>
+
+</resources>
