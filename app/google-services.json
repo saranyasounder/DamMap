@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "964728319861",
+    "project_id": "dammap-e0c8a",
+    "storage_bucket": "dammap-e0c8a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:964728319861:android:93e43a9300429adeb0ed3c",
+        "android_client_info": {
+          "package_name": "com.example.dammap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFTkKeDx1QiffHzhPWzDreAy2so5ZH3qY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

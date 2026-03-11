@@ -1,27 +1,68 @@
 package com.example.dammap.data.auth
 
-class AuthRepository(private val authService: AuthService) {
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.tasks.await
 
-    suspend fun loginWithOnid(onid: String): UserSession? {
-        val response = authService.getIdentityByOnid(onid)
+class AuthRepository {
 
-        if (response.isSuccessful) {
-            val identity = response.body()?.data?.firstOrNull()
-            if (identity != null) {
-                val attr = identity.attributes
-                val fullName = listOfNotNull(
-                    attr.displayFirstName ?: attr.firstName,
-                    attr.displayLastName ?: attr.lastName
-                ).joinToString(" ")
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 
-                return UserSession(
-                    onid = attr.onid ?: onid,
-                    fullName = fullName,
-                    osuId = attr.osuId,
-                    isLoggedIn = true
+    suspend fun login(email: String, password: String): Result<UserSession> {
+        return try {
+            val result = auth.signInWithEmailAndPassword(email, password).await()
+            val user = result.user
+
+            if (user != null) {
+                Result.success(
+                    UserSession(
+                        uid = user.uid,
+                        email = user.email ?: "",
+                        isLoggedIn = true
+                    )
                 )
+            } else {
+                Result.failure(Exception("Login failed"))
             }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
-        return null
+    }
+
+    suspend fun register(email: String, password: String): Result<UserSession> {
+        return try {
+            val result = auth.createUserWithEmailAndPassword(email, password).await()
+            val user = result.user
+
+            if (user != null) {
+                Result.success(
+                    UserSession(
+                        uid = user.uid,
+                        email = user.email ?: "",
+                        isLoggedIn = true
+                    )
+                )
+            } else {
+                Result.failure(Exception("Account creation failed"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    fun logout() {
+        auth.signOut()
+    }
+
+    fun getCurrentUser(): UserSession? {
+        val user = auth.currentUser
+        return if (user != null) {
+            UserSession(
+                uid = user.uid,
+                email = user.email ?: "",
+                isLoggedIn = true
+            )
+        } else {
+            null
+        }
     }
 }
