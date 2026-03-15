@@ -1,5 +1,6 @@
 package com.example.dammap.ui.map
 
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -78,6 +79,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
                     Log.d("OSU_API", "Buildings loaded: ${locations.size}")
 
+                    val favorites = loadFavorites()
+
                     for (location in locations) {
 
                         val lat = location.attributes.latitude
@@ -95,6 +98,11 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                             marker.title = name
                             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 
+                            // ⭐ show star icon if favorited
+                            if (favorites.contains(name)) {
+                                marker.icon = resources.getDrawable(R.drawable.ic_star, null)
+                            }
+
                             marker.setOnMarkerClickListener { m, _ ->
 
                                 m.showInfoWindow()
@@ -105,7 +113,20 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                                     map,
                                     "Nearest food: ${nearest.first} (%.2f miles)".format(nearest.second),
                                     Snackbar.LENGTH_LONG
-                                ).show()
+                                )
+                                    .setAction("Favorite") {
+
+                                        saveFavorite(name)
+
+                                        m.icon = resources.getDrawable(R.drawable.ic_star, null)
+
+                                        Snackbar.make(
+                                            map,
+                                            "$name added to favorites ⭐",
+                                            Snackbar.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                    .show()
 
                                 true
                             }
@@ -175,9 +196,29 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             }
         }
 
-        // convert meters → miles
         val miles = nearestDistance / 1609.34
 
         return Pair(nearestName, miles)
+    }
+
+    //  save favorite using SharedPreferences
+    private fun saveFavorite(name: String) {
+
+        val prefs = requireContext().getSharedPreferences("dammap_favorites", Context.MODE_PRIVATE)
+
+        val favorites = prefs.getStringSet("places", mutableSetOf()) ?: mutableSetOf()
+
+        val updated = favorites.toMutableSet()
+        updated.add(name)
+
+        prefs.edit().putStringSet("places", updated).apply()
+    }
+
+    //  load favorites using star
+    private fun loadFavorites(): Set<String> {
+
+        val prefs = requireContext().getSharedPreferences("dammap_favorites", Context.MODE_PRIVATE)
+
+        return prefs.getStringSet("places", emptySet()) ?: emptySet()
     }
 }
