@@ -3,7 +3,6 @@ package com.example.dammap.ui.map
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.dammap.R
@@ -35,7 +34,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         mapController.setZoom(18.0)
         mapController.setCenter(osuCenter)
 
-        // Optional debug marker so we know markers work
+        // Debug marker to confirm markers work
         val testMarker = Marker(map)
         testMarker.position = osuCenter
         testMarker.title = "OSU Center Debug Marker"
@@ -61,7 +60,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
                 Log.d("OSU_API", "Token received")
 
-                Log.d("OSU_API", "Requesting locations from OSU API (v2)")
+                Log.d("OSU_API", "Requesting locations from OSU API")
 
                 val response = RetrofitClient.osuApi.getLocations(
                     token = "Bearer $token",
@@ -84,7 +83,6 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                         val lon = location.attributes.longitude
                         val name = location.attributes.name
 
-                        // Debug line to verify coordinates
                         Log.d("OSU_API", "Building: $name lat=$lat lon=$lon")
 
                         if (lat != null && lon != null) {
@@ -96,12 +94,9 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                             marker.title = name
                             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 
+                            // When tapped, show the building name above the marker
                             marker.setOnMarkerClickListener { m, _ ->
-                                Toast.makeText(
-                                    requireContext(),
-                                    m.title,
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                m.showInfoWindow()
                                 true
                             }
 
