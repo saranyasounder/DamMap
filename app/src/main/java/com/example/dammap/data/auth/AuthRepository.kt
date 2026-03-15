@@ -42,8 +42,17 @@ class AuthRepository {
                     )
                 )
             } else {
-                Result.failure(Exception("Account creation failed"))
+                Result.failure(Exception("Registration failed"))
             }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun sendPasswordReset(email: String): Result<Unit> {
+        return try {
+            auth.sendPasswordResetEmail(email).await()
+            Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -53,16 +62,5 @@ class AuthRepository {
         auth.signOut()
     }
 
-    fun getCurrentUser(): UserSession? {
-        val user = auth.currentUser
-        return if (user != null) {
-            UserSession(
-                uid = user.uid,
-                email = user.email ?: "",
-                isLoggedIn = true
-            )
-        } else {
-            null
-        }
-    }
+    fun getCurrentUser() = auth.currentUser
 }
