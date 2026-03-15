@@ -7,6 +7,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.dammap.R
 import com.example.dammap.network.RetrofitClient
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
 import org.osmdroid.util.GeoPoint
@@ -19,6 +20,9 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     private val clientId = "gKZ07GQ3QiyB9QS0qWf4EjEsiDhAeRB2"
     private val clientSecret = "O1ygGLbmskRGTQDY"
+
+    // store food locations
+    private val foodLocations = mutableListOf<Pair<String, GeoPoint>>()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -33,12 +37,6 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
         mapController.setZoom(18.0)
         mapController.setCenter(osuCenter)
-
-        // Debug marker to confirm markers work
-        val testMarker = Marker(map)
-        testMarker.position = osuCenter
-        testMarker.title = "OSU Center Debug Marker"
-        map.overlays.add(testMarker)
 
         loadLocations()
     }
@@ -60,7 +58,10 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
                 Log.d("OSU_API", "Token received")
 
-                Log.d("OSU_API", "Requesting locations from OSU API")
+                // load dining locations first
+                loadFoodLocations(token)
+
+                Log.d("OSU_API", "Requesting building locations")
 
                 val response = RetrofitClient.osuApi.getLocations(
                     token = "Bearer $token",
@@ -75,7 +76,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
                     val locations = response.body()?.data ?: emptyList()
 
-                    Log.d("OSU_API", "Locations loaded: ${locations.size}")
+                    Log.d("OSU_API", "Buildings loaded: ${locations.size}")
 
                     for (location in locations) {
 
@@ -94,9 +95,18 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                             marker.title = name
                             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 
-                            // When tapped, show the building name above the marker
                             marker.setOnMarkerClickListener { m, _ ->
+
                                 m.showInfoWindow()
+
+                                val nearest = findNearestFood(point)
+
+                                Snackbar.make(
+                                    map,
+                                    "Nearest food: ${nearest.first} (%.1f miles)".format(nearest.second),
+                                    Snackbar.LENGTH_LONG
+                                ).show()
+
                                 true
                             }
 
@@ -118,5 +128,56 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
             }
         }
+    }
+
+    // load dining locations
+    private suspend fun loadFoodLocations(token: String) {
+
+        val response = RetrofitClient.osuApi.getLocations(
+            token = "Bearer $token",
+            campus = "corvallis",
+            type = "dining",
+            pageSize = 200
+        )
+
+        if (response.isSuccessful) {
+
+            val locations = response.body()?.data ?: emptyList()
+
+            for (location in locations) {
+
+                val lat = location.attributes.latitude
+                val lon = location.attributes.longitude
+                val name = location.attributes.name
+
+                if (lat != null && lon != null) {
+                    foodLocations.add(Pair(name, GeoPoint(lat, lon)))
+                }
+            }
+
+            Log.d("OSU_API", "Food locations loaded: ${foodLocations.size}")
+        }
+    }
+
+    // compute nearest food
+    private fun findNearestFood(point: GeoPoint): Pair<String, Double> {
+
+        var nearestName = ""
+        var nearestDistance = Double.MAX_VALUE
+
+        for (food in foodLocations) {
+
+            val distance = point.distanceToAsDouble(food.second)
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance
+                nearestName = food.first
+            }
+        }
+
+        // convert meters → miles
+        val miles = nearestDistance / 1609.34
+
+        return Pair(nearestName, miles)
     }
 }
