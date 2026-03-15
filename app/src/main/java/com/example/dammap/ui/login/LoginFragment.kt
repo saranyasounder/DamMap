@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.example.dammap.R
 import com.example.dammap.data.auth.AuthRepository
+import com.example.dammap.ui.map.MapFragment
 
 class LoginFragment : Fragment(R.layout.login_fragment) {
 
@@ -30,10 +31,10 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
 
         viewModel.loginSuccess.observe(viewLifecycleOwner) { session ->
             if (session != null && session.isLoggedIn) {
-                errorMessage.setTextColor(
-                    ContextCompat.getColor(requireContext(), android.R.color.holo_green_dark)
-                )
-                errorMessage.text = "Welcome, ${session.email}"
+
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragment_container, MapFragment())
+                    .commit()
             }
         }
 

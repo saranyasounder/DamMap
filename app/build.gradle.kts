@@ -46,6 +46,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4")
     implementation("androidx.navigation:navigation-fragment-ktx:2.7.7")
     implementation("androidx.navigation:navigation-ui-ktx:2.7.7")
+    // Map (OpenStreetMap)
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
 
     // Retrofit (API calls)
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
@@ -72,7 +74,6 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-analytics")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
-
 
 
 
