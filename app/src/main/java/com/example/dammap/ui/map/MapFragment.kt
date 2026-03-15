@@ -103,7 +103,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
                                 Snackbar.make(
                                     map,
-                                    "Nearest food: ${nearest.first} (%.1f miles)".format(nearest.second),
+                                    "Nearest food: ${nearest.first} (%.2f miles)".format(nearest.second),
                                     Snackbar.LENGTH_LONG
                                 ).show()
 
