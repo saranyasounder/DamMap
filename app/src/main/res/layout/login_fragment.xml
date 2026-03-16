@@ -2,14 +2,14 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#F7F7F7">
+    android:background="#F7F7F7"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:gravity="center_horizontal"
+        android:orientation="vertical"
         android:padding="24dp">
 
         <ImageView
@@ -44,18 +44,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:orientation="vertical"
             android:background="#FFFFFF"
-            android:padding="24dp"
-            android:elevation="4dp">
+            android:elevation="4dp"
+            android:orientation="vertical"
+            android:padding="24dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="OSU Email"
                 android:textColor="#333333"
-                android:textStyle="bold"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/emailInput"
@@ -75,8 +75,8 @@
                 android:layout_marginTop="20dp"
                 android:text="Password"
                 android:textColor="#333333"
-                android:textStyle="bold"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/passwordInput"
@@ -91,14 +91,25 @@
                 android:textColorHint="#888888" />
 
             <TextView
+                android:id="@+id/passwordRules"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:paddingBottom="8dp"
+                android:text="Password must contain:&#10;• 8+ characters&#10;• No spaces&#10;• 1 uppercase letter&#10;• 1 lowercase letter&#10;• 1 number&#10;• 1 special character"
+                android:textColor="@android:color/darker_gray"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/confirmPasswordLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="Confirm Password"
                 android:textColor="#333333"
-                android:textStyle="bold"
                 android:textSize="14sp"
+                android:textStyle="bold"
                 android:visibility="gone" />
 
             <EditText
@@ -125,16 +136,17 @@
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/forgotPasswordText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:text="Forgot Password?"
                 android:textColor="@color/osu_orange"
-                android:textStyle="bold"
-                android:clickable="true"
-                android:focusable="true" />
+                android:textStyle="bold" />
 
             <Button
                 android:id="@+id/registerButton"
@@ -142,7 +154,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:backgroundTint="#2E2E2E"
-                android:text="Create Account"
+                android:text="Register"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
