@@ -25,6 +25,8 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
         LoginViewModelFactory(authRepository)
     }
 
+    private var isRegisterMode = false
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -37,6 +39,30 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
         val errorMessage = view.findViewById<TextView>(R.id.errorMessage)
         val forgotPasswordText = view.findViewById<TextView>(R.id.forgotPasswordText)
 
+        fun showError(message: String) {
+            errorMessage.setTextColor(
+                ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
+            )
+            errorMessage.text = message
+        }
+
+        fun clearError() {
+            errorMessage.text = ""
+        }
+
+        fun setRegisterMode(enabled: Boolean) {
+            isRegisterMode = enabled
+            confirmPasswordLabel.visibility = if (enabled) View.VISIBLE else View.GONE
+            confirmPasswordInput.visibility = if (enabled) View.VISIBLE else View.GONE
+            registerButton.text = if (enabled) "Create Account" else "Register"
+            loginButton.text = if (enabled) "Back to Login" else "Login"
+            if (!enabled) {
+                confirmPasswordInput.text?.clear()
+            }
+        }
+
+        setRegisterMode(false)
+
         viewModel.loginSuccess.observe(viewLifecycleOwner) { session ->
             if (session != null && session.isLoggedIn) {
                 saveLoggedInUser(session.uid, session.email)
@@ -45,64 +71,57 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
         }
 
         viewModel.loginError.observe(viewLifecycleOwner) { error ->
-            errorMessage.setTextColor(
-                ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
-            )
-            errorMessage.text = error ?: ""
+            if (!error.isNullOrBlank()) {
+                showError(error)
+            }
         }
 
         loginButton.setOnClickListener {
-            confirmPasswordLabel.visibility = View.GONE
-            confirmPasswordInput.visibility = View.GONE
+            if (isRegisterMode) {
+                setRegisterMode(false)
+                clearError()
+                return@setOnClickListener
+            }
 
             val email = emailInput.text.toString().trim()
             val password = passwordInput.text.toString()
 
             if (email.isBlank() || password.isBlank()) {
-                errorMessage.setTextColor(
-                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
-                )
-                errorMessage.text = "Please enter email and password"
+                showError("Please enter email and password")
                 return@setOnClickListener
             }
 
-            errorMessage.text = ""
+            clearError()
             viewModel.login(email, password)
         }
 
         registerButton.setOnClickListener {
-            confirmPasswordLabel.visibility = View.VISIBLE
-            confirmPasswordInput.visibility = View.VISIBLE
+            if (!isRegisterMode) {
+                setRegisterMode(true)
+                clearError()
+                return@setOnClickListener
+            }
 
             val email = emailInput.text.toString().trim()
             val password = passwordInput.text.toString()
             val confirmPassword = confirmPasswordInput.text.toString()
 
             if (email.isBlank() || password.isBlank()) {
-                errorMessage.setTextColor(
-                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
-                )
-                errorMessage.text = "Please fill in email and password first"
+                showError("Please fill in email and password first")
                 return@setOnClickListener
             }
 
             if (confirmPassword.isBlank()) {
-                errorMessage.setTextColor(
-                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
-                )
-                errorMessage.text = "Please confirm your password"
+                showError("Please confirm your password")
                 return@setOnClickListener
             }
 
             if (password != confirmPassword) {
-                errorMessage.setTextColor(
-                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
-                )
-                errorMessage.text = "Passwords do not match"
+                showError("Passwords do not match")
                 return@setOnClickListener
             }
 
-            errorMessage.text = ""
+            clearError()
             viewModel.register(email, password)
         }
 
@@ -110,14 +129,11 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
             val email = emailInput.text.toString().trim()
 
             if (email.isBlank()) {
-                errorMessage.setTextColor(
-                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
-                )
-                errorMessage.text = "Enter your email first to reset password"
+                showError("Enter your email first to reset password")
                 return@setOnClickListener
             }
 
-            errorMessage.text = ""
+            clearError()
 
             lifecycleScope.launch {
                 val result = authRepository.sendPasswordReset(email)
@@ -133,10 +149,7 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
 
                 result.onFailure { e ->
                     Log.e("LOGIN_RESET", "Reset email failed", e)
-                    errorMessage.setTextColor(
-                        ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
-                    )
-                    errorMessage.text = e.message ?: "Failed to send reset email"
+                    showError(e.message ?: "Failed to send reset email")
                 }
             }
         }
