@@ -8,6 +8,7 @@ import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import com.example.dammap.ui.login.LoginFragment
 import com.example.dammap.ui.map.MapFragment
+import com.example.dammap.ui.welcome.WelcomeFragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.navigation.NavigationView
 import com.google.firebase.FirebaseApp
@@ -45,7 +46,7 @@ class MainActivity : AppCompatActivity(), MapFragment.FavoritesDrawerHost {
             val loggedIn = prefs.getBoolean("logged_in", false)
 
             if (loggedIn) {
-                showMapScreen()
+                showWelcomeScreen()
             } else {
                 showLoginScreen()
             }
@@ -105,6 +106,19 @@ class MainActivity : AppCompatActivity(), MapFragment.FavoritesDrawerHost {
         navigationView.inflateMenu(R.menu.drawer_menu)
     }
 
+    fun showWelcomeScreen() {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, WelcomeFragment())
+            .commit()
+
+        toolbar.visibility = View.GONE
+        navigationView.visibility = View.GONE
+        drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+
+        navigationView.menu.clear()
+        navigationView.inflateMenu(R.menu.drawer_menu)
+    }
+
     fun showMapScreen() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, MapFragment())
@@ -120,7 +134,6 @@ class MainActivity : AppCompatActivity(), MapFragment.FavoritesDrawerHost {
     override fun refreshFavoritesDrawer() {
         val menu = navigationView.menu
 
-        // rebuild menu from scratch every time
         menu.clear()
         navigationView.inflateMenu(R.menu.drawer_menu)
 

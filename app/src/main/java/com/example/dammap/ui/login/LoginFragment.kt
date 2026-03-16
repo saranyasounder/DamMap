@@ -40,7 +40,7 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
         viewModel.loginSuccess.observe(viewLifecycleOwner) { session ->
             if (session != null && session.isLoggedIn) {
                 saveLoggedInUser(session.uid, session.email)
-                (requireActivity() as MainActivity).showMapScreen()
+                (requireActivity() as MainActivity).showWelcomeScreen()
             }
         }
 
@@ -66,6 +66,7 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
                 return@setOnClickListener
             }
 
+            errorMessage.text = ""
             viewModel.login(email, password)
         }
 
@@ -101,6 +102,7 @@ class LoginFragment : Fragment(R.layout.login_fragment) {
                 return@setOnClickListener
             }
 
+            errorMessage.text = ""
             viewModel.register(email, password)
         }
 
